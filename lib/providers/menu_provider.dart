@@ -6,7 +6,7 @@ class MenuProvider extends ChangeNotifier {
   final List<Product> _allProducts = mockProducts;
   
   String _searchQuery = '';
-  String _selectedCategory = 'tropical_springs';
+  String _selectedCategory = 'all';
 
   // Configurable category order — campaigns can reorder without code changes
   static const List<Map<String, String>> categories = [

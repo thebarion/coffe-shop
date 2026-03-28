@@ -67,15 +67,16 @@ class SplashScreen extends StatelessWidget {
               ),
             ),
             // Center content
-            Center(
+            Align(
+              alignment: const Alignment(0, -0.3),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const SizedBox(height: 60),
                   // Logo circle
                   Container(
-                    width: 80,
-                    height: 80,
+                    width: 130,
+                    height: 130,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: AppColors.secondaryContainer,
@@ -94,7 +95,7 @@ class SplashScreen extends StatelessWidget {
                         errorBuilder: (_, __, ___) => const Icon(
                           Icons.coffee,
                           color: AppColors.primaryContainer,
-                          size: 40,
+                          size: 60,
                         ),
                       ),
                     ),

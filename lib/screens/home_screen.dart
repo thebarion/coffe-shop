@@ -6,6 +6,7 @@ import '../models/product.dart';
 import '../providers/menu_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/unified_app_bar.dart';
+import 'main_shell.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -15,6 +16,12 @@ class HomeScreen extends StatelessWidget {
     // Grab Tropical Springs products for the featured carousel
     final tropicalProducts = mockProducts
         .where((p) => p.tags.contains('tropical_springs'))
+        .toList();
+
+    // Grab Trending Products (just picking some popular ones)
+    final trendingProducts = mockProducts
+        .where((p) => p.categoryId == 'coffee' || p.categoryId == 'bakery' || p.categoryId == 'drinks')
+        .take(5)
         .toList();
 
     return Scaffold(
@@ -105,6 +112,7 @@ class HomeScreen extends StatelessWidget {
                       ElevatedButton(
                         onPressed: () {
                           // Navigate to menu tab
+                          context.findAncestorStateOfType<MainShellState>()?.switchTab(1);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2E7D32),
@@ -129,7 +137,7 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
-          // ── Order by Category ─────────────────────────────
+          // ── Trending Products ─────────────────────────────
           SliverToBoxAdapter(
             child: Container(
               decoration: BoxDecoration(
@@ -144,32 +152,35 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      'Order by Category',
-                      style: GoogleFonts.notoSerif(
-                        fontSize: 18,
-                        fontStyle: FontStyle.italic,
-                        color: AppColors.primary,
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Trending Products',
+                          style: GoogleFonts.notoSerif(
+                            fontSize: 18,
+                            fontStyle: FontStyle.italic,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 16),
                   SizedBox(
-                    height: 40,
-                    child: Consumer<MenuProvider>(
-                      builder: (context, menuProvider, _) {
-                        return ListView(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          children: MenuProvider.categories.map((cat) {
-                            return GestureDetector(
-                              onTap: () => menuProvider.setCategory(cat['id']!),
-                              child: _CategoryChip(
-                                cat['label']!,
-                                isSelected: menuProvider.selectedCategory == cat['id'],
-                              ),
-                            );
-                          }).toList(),
+                    height: 250,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      itemCount: trendingProducts.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 16),
+                      itemBuilder: (context, index) {
+                        final product = trendingProducts[index];
+                        return _FeaturedCard(
+                          product: product,
+                          onTap: () => Navigator.pushNamed(
+                              context, '/item-detail',
+                              arguments: product),
                         );
                       },
                     ),
@@ -232,7 +243,15 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SliverToBoxAdapter(child: SizedBox(height: 100)),
+          const SliverToBoxAdapter(child: SizedBox(height: 32)),
+          // ── Rewards Bar ──────────────────────────
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24),
+              child: _RewardsBar(),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 120)),
         ],
       ),
     );
@@ -410,6 +429,102 @@ class _FeaturedCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _RewardsBar extends StatelessWidget {
+  const _RewardsBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.borderLight),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "L'Atelier Rewards",
+                style: GoogleFonts.cormorantGaramond(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  fontStyle: FontStyle.italic,
+                  color: AppColors.primary,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.accentBadge.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '6 / 10',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.accentBadge,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'You are 4 points away from a free pastry!',
+            style: GoogleFonts.nunitoSans(
+              fontSize: 13,
+              color: AppColors.warmBrown,
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Progress Track
+          Stack(
+            children: [
+              Container(
+                height: 8,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              FractionallySizedBox(
+                widthFactor: 0.6, // 6/10 progress
+                child: Container(
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: AppColors.accentBadge,
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.accentBadge.withValues(alpha: 0.4),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

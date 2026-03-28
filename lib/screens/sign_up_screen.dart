@@ -47,7 +47,7 @@ class SignUpScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       // Business Name
                       Text(
-                        "L'ATELIER DU CAFE",
+                        "COFFEE CULTURE",
                         style: GoogleFonts.notoSerif(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,

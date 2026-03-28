@@ -169,12 +169,12 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
               // Content Sheet
               SliverToBoxAdapter(
                 child: Container(
-                  transform: Matrix4.translationValues(0, -48, 0),
+                  transform: Matrix4.translationValues(0, -24, 0),
                   decoration: const BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(48)),
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
                   ),
-                  padding: const EdgeInsets.fromLTRB(32, 24, 32, 120),
+                  padding: const EdgeInsets.fromLTRB(32, 40, 32, 120),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

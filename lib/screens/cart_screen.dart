@@ -44,6 +44,9 @@ class CartScreen extends StatelessWidget {
                   // Promo Code
                   _PromoCodeField(),
                   const SizedBox(height: 32),
+                  // Order Type
+                  const _OrderTypeSelector(),
+                  const SizedBox(height: 32),
                   // Order Breakdown
                   _OrderSummary(
                     subtotal: cartProvider.subtotal,
@@ -420,3 +423,85 @@ class _CheckoutButton extends StatelessWidget {
     );
   }
 }
+
+class _OrderTypeSelector extends StatefulWidget {
+  const _OrderTypeSelector();
+
+  @override
+  State<_OrderTypeSelector> createState() => _OrderTypeSelectorState();
+}
+
+class _OrderTypeSelectorState extends State<_OrderTypeSelector> {
+  bool isPickup = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.1)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => isPickup = true),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(
+                  color: isPickup ? AppColors.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: isPickup
+                      ? [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 8, offset: const Offset(0, 4))]
+                      : [],
+                ),
+                child: Center(
+                  child: Text(
+                    'Pick-up',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: isPickup ? FontWeight.w700 : FontWeight.w600,
+                      color: isPickup ? Colors.white : AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => isPickup = false),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(
+                  color: !isPickup ? AppColors.primary : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: !isPickup
+                      ? [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 8, offset: const Offset(0, 4))]
+                      : [],
+                ),
+                child: Center(
+                  child: Text(
+                    'Delivery',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: !isPickup ? FontWeight.w700 : FontWeight.w600,
+                      color: !isPickup ? Colors.white : AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
